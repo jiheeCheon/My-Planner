@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>JIHEE Planner 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+/* ===== DESIGN SYSTEM (Muted Trendy Glass) ===== */
+:root {
+  --primary: #6366f1; 
+  --primary-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+  
+  --text-main: #1e293b;
+  --text-sub: #475569;
+  
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05);
+  --active-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+  
+  --cat-업무: #3b82f6; 
+  --cat-학습: #0d9488; 
+  --cat-게임: #e11d48; 
+  --cat-기타: #64748b;
+  --cat-약속: #d97706; 
+  --cat-자기개발: #7c3aed; 
+  
+  --sat-color: #2563eb; 
+  --sun-color: #dc2626;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.1); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+* { box-sizing: border-box; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-family: 'Pretendard', sans-serif; }
+
+body { 
+  margin: 0; 
+  background-color: #e2e8f0;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0, transparent 50%), 
+    radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0, transparent 50%), 
+    radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.15) 0, transparent 50%);
+  background-attachment: fixed; 
+  min-height: 100vh; 
+  color: var(--text-main); 
+  overflow-x: hidden; 
+}
+
+nav { 
+  display: flex; justify-content: space-between; align-items: center; padding: 12px 40px; 
+  background: rgba(255, 255, 255, 0.7); 
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.5); 
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+  position: sticky; top: 0; z-index: 1000; 
+}
+.logo-area { display: flex; align-items: center; gap: 15px; }
+.logo { font-weight: 900; font-size: 1.4rem; cursor: pointer; color: var(--text-main); letter-spacing: -0.5px; }
+.btn-today { background: white; border: 1px solid #cbd5e1; color: var(--text-main); padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.btn-today:hover { background: var(--text-main); color: white; border-color: var(--text-main); }
+
+.nav-item { cursor: pointer; font-weight: 700; padding: 8px 18px; border-radius: 10px; font-size: 0.9rem; color: var(--text-sub); text-align: center; }
+.nav-item:hover { color: var(--text-main); background: rgba(0,0,0,0.03); }
+.nav-item.active { color: white; background: var(--primary); box-shadow: var(--active-shadow); }
+
+.container { padding: 20px 30px; max-width: 95%; margin: 0 auto; width: 100%;}
+.hidden { display: none !important; }
+
+.btn-icon { background: none; border: none; color: var(--text-sub); cursor: pointer; padding: 5px; opacity: 0.5; }
+.btn-icon:hover { color: #f43f5e; opacity: 1; transform: scale(1.1); }
+.done { opacity: 0.4 !important; text-decoration: line-through !important; }
+
+.checkbox { width: 18px; height: 18px; border-radius: 6px; border: 2px solid #cbd5e1; cursor: pointer; flex-shrink: 0; margin-right: 12px; display: flex; align-items: center; justify-content: center; background: white; }
+.checkbox.checked { background: var(--primary); border-color: var(--primary); }
+.checkbox.checked::after { content: '✔'; color: white; font-size: 11px; font-weight: 900; }
+
+.mini-check { width: 14px; height: 14px; border: 1.5px solid rgba(0,0,0,0.2); border-radius: 4px; margin-right: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mini-check.checked { background: white; border-color: white; }
+.mini-check.checked::after { content: '✔'; color: var(--primary); font-size: 9px; font-weight: 900; }
+
+.cat-업무 { background: var(--cat-업무) !important; color: white; }
+.cat-학습 { background: var(--cat-학습) !important; color: white; }
+.cat-게임 { background: var(--cat-게임) !important; color: white; }
+.cat-약속 { background: var(--cat-약속) !important; color: white; }
+.cat-자기개발 { background: var(--cat-자기개발) !important; color: white; }
+.cat-기타 { background: var(--cat-기타) !important; color: white; }
+
+/* ===== MONTHLY ===== */
+.day { 
+  min-height: 200px; 
+  padding: 12px; 
+  background: var(--glass-bg); 
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border); 
+  border-radius: 16px; 
+  cursor: pointer; position: relative; display: flex; flex-direction: column; gap: 5px; 
+  box-shadow: var(--glass-shadow);
+}
+.day.drag-over { background: rgba(99, 102, 241, 0.1); border-color: var(--primary); }
+.day:hover:not(.drag-over) { transform: translateY(-3px); background: rgba(255,255,255,0.8); }
+.day.is-today { border: 2px solid var(--primary); background: white; box-shadow: 0 0 15px rgba(99, 102, 241, 0.15); }
+
+.event-bar { height: 26px; border-radius: 6px; display: flex; align-items: center; padding: 0 8px; font-size: 11px; font-weight: 700; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.event-bar:active { cursor: grabbing; }
+.event-bar.dragging { opacity: 0.5; transform: scale(0.95); }
+
+.day-num { font-size: 1rem; font-weight: 800; opacity: 0.7; color: var(--text-main); pointer-events: none; margin-bottom: 4px; }
+.is-sun .day-num, .is-holiday .day-num { color: var(--sun-color); opacity: 1; }
+.is-sat .day-num { color: var(--sat-color); opacity: 1; }
+.holiday-name { font-size: 11px; color: var(--sun-color); font-weight: 600; margin-top: 2px; pointer-events: none; }
+
+.progress-container { width: 100%; height: 6px; background: rgba(0,0,0,0.05); border-radius: 10px; margin: 10px 0; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.5s ease; border-radius: 10px;}
+
+/* ===== WEEKLY ===== */
+.week-grid-container { display: flex; justify-content:center; gap: 15px; width: 100%; padding: 10px 0 30px 0; margin: 0 auto;}
+.week-card { 
+  flex: 1; min-height: 600px; padding: 20px; 
+  border-radius: 20px; 
+  background: rgba(255,255,255,0.6); 
+  backdrop-filter: blur(12px);
+  border: 1px solid white; 
+  box-shadow: var(--glass-shadow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.week-card.is-today {
+    border: 2px solid var(--primary);
+    background: #ffffff; 
+    transform: translateY(-8px); 
+    box-shadow: 0 15px 40px -5px rgba(99, 102, 241, 0.3); 
+    z-index: 10;
+}
+.week-card.is-today .day-num-week { color: var(--primary) !important; font-size: 2rem !important; }
+.week-card.drag-over { background: rgba(99, 102, 241, 0.1); border-color: var(--primary); }
+
+.task-item { display: flex; align-items: center; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; cursor: grab; background: white; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.task-item.dragging { opacity: 0.5; }
+
+.sub-task { margin-left: 14px; margin-bottom: 6px; display: flex; align-items: center; font-size: 0.85rem; opacity: 0.8; color: var(--text-main); }
+.step-input { width: calc(100% - 28px); margin-left: 28px; background: none; border: none; border-bottom: 1px solid #cbd5e1; color: var(--text-main); font-size: 13px; padding: 6px 0; outline: none; }
+.step-input:focus { border-bottom-color: var(--primary); }
+
+/* ===== BOARD VIEWS ===== */
+.filter-chip { padding: 8px 16px; border-radius: 10px; cursor: pointer; border: 1px solid #cbd5e1; background: white; font-size: 0.85rem; font-weight: 600; color: var(--text-sub); }
+.filter-chip.active { background: var(--text-main); color: white; border-color: var(--text-main); }
+
+.list-item { display: flex; justify-content: space-between; align-items: center; padding: 20px 30px; margin-bottom: 10px; border-radius: 16px; cursor: pointer; color: var(--text-main); background: rgba(255,255,255,0.7) !important; border: 1px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+.list-item:hover { background: white !important; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+.archive-card { border-radius: 20px; overflow: hidden; position: relative; cursor: pointer; height: 300px; border: 1px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: transform 0.3s; background: white;}
+.archive-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+.archive-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%); display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
+
+.link-chip { padding: 6px 12px; background: rgba(99, 102, 241, 0.1); color: var(--primary); border-radius: 8px; text-decoration: none; font-size: 0.8rem; font-weight: 700; margin-right: 15px; transition: 0.2s; border: 1px solid rgba(99, 102, 241, 0.2); }
+.link-chip:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+
+/* ===== POPUP STYLE (기본) ===== */
+.popup-bg { 
+    position: fixed; inset: 0; 
+    background: rgba(0, 0, 0, 0.4); 
+    backdrop-filter: blur(8px); /* 블러 강화 */
+    display: none; 
+    justify-content: center; align-items: center; z-index: 2000; 
+}
+
+/* [수정됨] 게시글 팝업 (Note Popup) 스타일 변경 - Notion Like */
+#notePopup .popup {
+    width: 90%; max-width: 900px; height: 85vh;
+    padding: 50px; 
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 30px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    display: flex; flex-direction: column;
+}
+
+/* [수정됨] 게시글 제목 인풋 스타일 */
+#nTitle {
+    font-size: 3rem !important; 
+    font-weight: 800 !important; 
+    border-bottom: none !important; 
+    padding: 10px 0 !important; 
+    margin-bottom: 25px !important; 
+    border-radius: 0 !important;
+    background: transparent !important;
+    letter-spacing: -1.5px;
+    color: var(--text-main);
+    width: 100%; outline: none;
+}
+#nTitle::placeholder { color: rgba(0,0,0,0.2); }
+
+/* [수정됨] 게시글 본문 인풋 스타일 */
+#nContent {
+    flex: 1; width: 100%; 
+    font-size: 1.1rem; line-height: 1.7; 
+    padding: 20px 0; 
+    border: none; background: transparent; 
+    outline: none; resize: none; 
+    color: var(--text-main);
+}
+
+/* 일반 팝업 스타일 (Task Popup 등) */
+.popup:not(#notePopup .popup) { 
+    width: 90%; max-width: 600px; padding: 40px; position: relative; 
+    border-radius: 24px; 
+    background: #ffffff; 
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.popup input, .popup textarea, .popup select { 
+    width: 100%; margin-bottom: 15px; padding: 14px; 
+    background: #f8fafc; border: 1px solid transparent; 
+    border-radius: 12px; color: var(--text-main); outline: none; 
+    font-size: 1rem; 
+}
+.popup input:focus, .popup textarea:focus { background: white; border-color: var(--primary); }
+
+.popup select { font-weight: 600; appearance: none; }
+.popup select option { background-color: white; color: var(--text-main); }
+
+button.primary { background: var(--primary-gradient); color: white; padding: 12px 24px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-size: 0.95rem; box-shadow: 0 4px 6px rgba(99, 102, 241, 0.25); }
+button.primary:hover { background: #4f46e5; transform: translateY(-1px); }
+
+/* 메타데이터 행 스타일 (노션 스타일) */
+.notion-prop-row { display: flex; align-items: center; margin-bottom: 10px; font-size: 0.95rem; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.04); }
+.notion-label { width: 120px; color: var(--text-sub); font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.notion-value { flex: 1; }
+.notion-input-clean { background: transparent !important; border: none !important; margin-bottom: 0 !important; padding: 6px 10px !important; color: var(--text-main) !important; font-weight: 500; }
+.notion-input-clean:hover { background: rgba(0,0,0,0.03) !important; border-radius: 6px; }
+
+/* 본문 이미지 스타일 */
+#noteRead img { max-width: 100%; border-radius: 16px; margin: 20px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: block; }
+#noteRead { color: var(--text-main) !important; line-height: 1.7; font-size: 1.05rem; }
+#notePopTitle { display: none; } /* 노션 스타일에서는 상단 타이틀 숨김 */
+
+input[type="date"] { font-family: 'Pretendard'; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo-area">
+    <div class="logo" onclick="goToday()">2026 PLANNER</div>
+    <button class="btn-today" onclick="goToday()">오늘</button>
+  </div>
+  <div class="nav-group" style="display:flex; gap:5px;">
+    <div class="nav-item active" id="nav-monthly" onclick="switchView('monthly')">월간</div>
+    <div class="nav-item" id="nav-weekly" onclick="switchView('weekly')">주간</div>
+    <div class="nav-item" id="nav-study" onclick="switchView('study')">학습 노트</div>
+    <div class="nav-item" id="nav-game" onclick="switchView('game')">게임 랩</div>
+    <div class="nav-item" id="nav-storage" onclick="switchView('storage')">보관함</div>
+    <div class="nav-item" id="nav-archive" onclick="switchView('archive')">아카이브</div>
+  </div>
+</nav>
+
+<div class="container">
+  <div id="monthlyView" class="view-section">
+    <div style="display:flex; justify-content:center; align-items:center; gap:30px; margin-bottom:20px;">
+      <button onclick="changeMonth(-1)" class="filter-chip">◀</button>
+      <h2 id="monthLabel" style="min-width:180px; text-align:center; font-weight:900; font-size:1.8rem; color: var(--text-main); letter-spacing: -1px;"></h2>
+      <button onclick="changeMonth(1)" class="filter-chip">▶</button>
+    </div>
+    <div id="daysGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 15px;"></div>
+  </div>
+
+  <div id="weeklyView" class="view-section hidden">
+    <div style="text-align:center; margin-bottom:30px;">
+      <button onclick="changeWeek(-1)" class="filter-chip">◀ 이전 주</button>
+      <span id="weekLabel" style="margin:0 20px; font-size:1.8rem; font-weight:900; color:var(--text-main); letter-spacing: -1px;"></span>
+      <button onclick="changeWeek(1)" class="filter-chip">다음 주 ▶</button>
+    </div>
+    <div class="week-grid-container" id="weekGrid"></div>
+  </div>
+
+  <div id="boardView" class="view-section hidden">
+    <div style="max-width:1400px; margin: 0 auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2 id="boardTitle" style="font-size:2.2rem; font-weight:900; color: var(--text-main); letter-spacing: -1px;"></h2>
+        <button class="primary" onclick="openNotePopup()">+ 새 글 작성</button>
+      </div>
+      <div style="background: rgba(255,255,255,0.5); backdrop-filter: blur(10px); padding:25px; border-radius: 20px; border: 1px solid white; margin-bottom:30px; box-shadow: var(--glass-shadow);">
+        <div class="filter-row" id="tagFilters" style="display:flex; gap:8px; flex-wrap: wrap;"></div>
+        <div class="filter-row" id="yearFilters" style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.05); padding-top:15px; display:flex; gap:8px; flex-wrap: wrap;"></div>
+        <div class="filter-row" id="monthFilters" style="margin-top:15px; border-top:1px solid rgba(0,0,0,0.05); padding-top:15px; display:flex; gap:8px; flex-wrap: wrap;"></div>
+      </div>
+      <div id="boardGrid"></div>
+    </div>
+  </div>
+
+<div class="popup-bg" id="taskPopup" onclick="if(event.target===this)closePopup('taskPopup')">
+    <div class="popup">
+        <h2 style="margin-top:0; color: var(--text-main); font-weight: 800;">일정 관리</h2>
+        <input id="tTitle" placeholder="일정 내용을 입력하세요..." />
+        <select id="tCat">
+            <option value="업무">업무 (Work)</option>
+            <option value="학습">학습 (Study)</option>
+            <option value="약속">약속 (Meeting)</option>
+            <option value="자기개발">자기개발 (Growth)</option>
+            <option value="게임">게임 (Game)</option>
+            <option value="기타">기타 (Etc)</option>
+        </select>
+        <div style="display:flex; gap:10px;">
+            <button class="primary" onclick="saveTask()" style="flex:2">저장하기</button>
+            <button id="taskDelBtn" class="primary" style="background:#f43f5e; flex:1; box-shadow: none;" onclick="deleteTaskInPopup()">삭제</button>
+        </div>
+    </div>
+</div>
+
+<div class="popup-bg" id="notePopup">
+    <div class="popup" style="max-width:900px; height:85vh; display:flex; flex-direction:column;">
+        <div style="display:flex; justify-content:flex-end; align-items:center; margin-bottom:20px;">
+            <h2 id="notePopTitle" style="margin:0; font-weight: 800; margin-right: auto;">상세 내용</h2>
+            <div style="display:flex; gap:10px;">
+                <button class="primary" id="nEditBtn" onclick="setNoteEdit(true)" style="padding: 8px 16px; font-size: 0.9rem;">수정</button>
+                <button class="primary" style="background:#94a3b8; box-shadow: none; padding: 8px 16px; font-size: 0.9rem;" onclick="closePopup('notePopup')">닫기</button>
+            </div>
+        </div>
+        
+        <div id="noteRead" style="flex:1; overflow-y:auto; padding-right:10px;"></div>
+        
+        <div id="noteWrite" class="hidden" style="flex:1; display:flex; flex-direction:column; overflow-y:auto;">
+            <input id="nTitle" placeholder="제목 없음"/>
+            <div style="margin-bottom:25px; padding-left:5px;">
+                <div class="notion-prop-row">
+                    <div class="notion-label">📅 날짜</div>
+                    <div class="notion-value"><input type="date" id="nDate" class="notion-input-clean"></div>
+                </div>
+                <div class="notion-prop-row">
+                    <div class="notion-label">🏷️ 태그</div>
+                    <div class="notion-value">
+                        <input id="nTagInput" placeholder="태그 입력 (예: 기획, 개발)" class="notion-input-clean" style="width:200px;"/>
+                    </div>
+                </div>
+                <div id="archiveOptions" class="hidden">
+                    <div class="notion-prop-row">
+                        <div class="notion-label">⭐ 평점</div>
+                        <div class="notion-value">
+                            <select id="nRating" class="notion-input-clean" style="width:150px; background-color:transparent !important; color:var(--text-main) !important;">
+                                <option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="notion-prop-row">
+                        <div class="notion-label">🖼️ 커버</div>
+                        <div class="notion-value" style="display:flex; align-items:center; gap:10px;">
+                            <input type="file" id="nFile" accept="image/*" onchange="handleImg(this)" class="notion-input-clean" style="padding:0;"/>
+                            <img id="imgPreview" style="max-height:40px; border-radius:4px; display:none;"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="notion-prop-row" id="linkRow">
+                    <div class="notion-label">🔗 링크</div>
+                    <div class="notion-value"><input id="nLink" placeholder="URL 입력..." class="notion-input-clean" style="width:100%;"/></div>
+                </div>
+            </div>
+            <textarea id="nContent" style="flex:1; min-height:300px;" placeholder="내용을 입력하세요... (이미지를 붙여넣으면 자동으로 짧은 코드로 변환됩니다)"></textarea>
+            <div style="text-align: right; margin-top: 10px;">
+                <button class="primary" onclick="saveNote()">저장 완료</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="player-container" style="position:fixed; bottom:0; right:0; opacity:0; pointer-events:none; z-index:-1;"></div>
+
+<script>
+/* ========= DATA & UTILS ========= */
+let events = JSON.parse(localStorage.getItem('v25_events')) || [];
+let posts = JSON.parse(localStorage.getItem('v25_posts')) || [];
+let currentView = 'monthly', activeBoard = 'study', activeTag = '전체', activeMonthFilter = '전체', activeYearFilter = '전체';
+let currentMonth = new Date(), currentWeek = new Date();
+let activeId = null, popupDate = null, tempImg = "";
+let focusOnInputId = null;
+let currentNoteImages = {};
+
+const holidays2026 = { "Jan 1": "신정", "Feb 16": "설날 연휴", "Feb 17": "설날", "Feb 18": "설날 연휴", "Mar 1": "삼일절", "Mar 2": "대체공휴일", "May 5": "어린이날", "May 24": "부처님오신날", "May 25": "대체공휴일", "Jun 6": "현충일", "Aug 15": "광복절", "Aug 17": "대체공휴일", "Sep 24": "추석 연휴", "Sep 25": "추석", "Sep 26": "추석 연휴", "Oct 3": "개천절", "Oct 5": "대체공휴일", "Oct 9": "한글날", "Dec 25": "크리스마스" };
+const save = () => { localStorage.setItem('v25_events', JSON.stringify(events)); localStorage.setItem('v25_posts', JSON.stringify(posts)); };
+
+/* ========= DRAG AND DROP ========= */
+let draggedEventId = null;
+function onDragStart(e, id) { draggedEventId = id; e.target.classList.add('dragging'); e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; }
+function onDragEnd(e) { e.target.classList.remove('dragging'); document.querySelectorAll('.day, .week-card').forEach(el => el.classList.remove('drag-over')); }
+function onDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (e.currentTarget.classList.contains('day') || e.currentTarget.classList.contains('week-card')) e.currentTarget.classList.add('drag-over'); }
+function onDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function onDrop(e, newDateStr) { e.preventDefault(); e.currentTarget.classList.remove('drag-over'); const id = parseInt(e.dataTransfer.getData('text/plain')); const ev = events.find(x => x.id === id); if (ev && ev.date !== newDateStr) { ev.date = newDateStr; save(); render(); } }
+
+/* ========= RENDERERS ========= */
+function renderMonthly() {
+    const grid = document.getElementById('daysGrid');
+    document.getElementById('monthLabel').textContent = `${currentMonth.getFullYear()}년 ${currentMonth.getMonth()+1}월`;
+    grid.innerHTML = '';
+    ['일','월','화','수','목','금','토'].forEach((d, idx) => {
+        let color = idx === 0 ? 'var(--sun-color)' : (idx === 6 ? 'var(--sat-color)' : 'var(--text-sub)');
+        grid.innerHTML += `<div style="text-align:center; opacity:0.8; font-weight:800; font-size:0.85rem; padding-bottom:10px; color:${color};">${d}</div>`;
+    });
+    const first = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1).getDay();
+    const last = new Date(currentMonth.getFullYear(), currentMonth.getMonth()+1, 0).getDate();
+    for(let i=0; i<first; i++) grid.innerHTML += '<div></div>';
+    for(let d=1; d<=last; d++) {
+        const dStr = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), d).toDateString();
+        const holiday = holidays2026[dStr.split(' ').slice(1,3).join(' ')];
+        const cell = document.createElement('div');
+        cell.className = `day ${dStr === new Date().toDateString() ? 'is-today' : ''} ${new Date(dStr).getDay()===0?'is-sun':''} ${new Date(dStr).getDay()===6?'is-sat':''} ${holiday?'is-holiday':''}`;
+        cell.ondragover = onDragOver; cell.ondragleave = onDragLeave; cell.ondrop = (e) => onDrop(e, dStr);
+        cell.onclick = (e) => { if(e.target === cell) openTaskPopup(new Date(dStr)); };
+        cell.innerHTML = `<div class="day-num">${d}</div>${holiday?`<div class="holiday-name">${holiday}</div>`:''}`;
+        events.filter(e => e.date === dStr).slice(0, 4).forEach(e => {
+            const bar = document.createElement('div'); bar.className = `event-bar cat-${e.cat} ${e.done ? 'done' : ''}`;
+            bar.draggable = true; bar.ondragstart = (ev) => onDragStart(ev, e.id); bar.ondragend = onDragEnd;
+            bar.onclick = (ev) => { if(!ev.target.classList.contains('mini-check') && !ev.target.classList.contains('btn-icon')) { ev.stopPropagation(); openTaskPopup(new Date(dStr), e.id); } };
+            bar.innerHTML = `<div class="mini-check ${e.done?'checked':''}" onclick="event.stopPropagation(); toggleTask(event, ${e.id})"></div><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; pointer-events:none;">${e.title}</span><button class="btn-icon" style="font-size:10px; color:white;" onclick="event.stopPropagation(); deleteTaskDirect(event, ${e.id})">✕</button>`;
+            cell.appendChild(bar);
+        });
+        if(events.filter(e => e.date === dStr).length > 4) cell.innerHTML += `<div style="font-size:11px; color:var(--primary); font-weight:700; text-align:right; margin-top:auto;">+${events.filter(e => e.date === dStr).length - 4}개 더보기</div>`;
+        grid.appendChild(cell);
+    }
+}
+
+function renderWeekly() {
+    const grid = document.getElementById('weekGrid');
+    const start = new Date(currentWeek); start.setDate(start.getDate() - start.getDay());
+    document.getElementById('weekLabel').textContent = `${start.getMonth()+1}월 주간 계획`;
+    grid.innerHTML = '';
+    for(let i=0; i<7; i++) {
+        const d = new Date(start); d.setDate(start.getDate()+i);
+        const dStr = d.toDateString();
+        const dayEvents = events.filter(e => e.date === dStr);
+        const progress = dayEvents.length ? Math.round((dayEvents.filter(e => e.done).length / dayEvents.length) * 100) : 0;
+        const box = document.createElement('div');
+        box.className = 'week-card' + (dStr === new Date().toDateString() ? ' is-today' : '');
+        box.ondragover = onDragOver; box.ondragleave = onDragLeave; box.ondrop = (e) => onDrop(e, dStr);
+        const dayNumClass = dStr === new Date().toDateString() ? 'day-num-week' : '';
+        
+        box.innerHTML = `<div style="margin-bottom:20px; border-bottom:2px solid rgba(0,0,0,0.05); padding-bottom:15px;"><div style="display:flex; justify-content:space-between; align-items:center;"><span class="${dayNumClass}" style="font-size:1.8rem; font-weight:800; color:${d.getDay()===0?'var(--sun-color)':(d.getDay()===6?'var(--sat-color)':'var(--text-main)')}">${d.getDate()} <small style="font-size:0.9rem; opacity:0.6; font-weight:600;">${['일','월','화','수','목','금','토'][i]}</small></span><button class="filter-chip" style="padding:6px 12px;" onclick="openTaskPopup(new Date('${dStr}'))">+</button></div><div class="progress-container"><div class="progress-bar" style="width:${progress}%"></div></div></div>`;
+        
+        dayEvents.forEach(ev => {
+            const item = document.createElement('div'); item.className = `task-item cat-${ev.cat} ${ev.done?'done':''}`; 
+            item.style.color = "white"; 
+            item.draggable = true; item.ondragstart = (e) => onDragStart(e, ev.id); item.ondragend = onDragEnd;
+            item.innerHTML = `<div class="checkbox ${ev.done?'checked':''}" onclick="toggleTask(event, ${ev.id})"></div><span style="flex:1; cursor:pointer; color:white; font-weight:600;" onclick="openTaskPopup(new Date('${dStr}'), ${ev.id})">${ev.title}</span><button class="btn-icon" style="color:white;" onclick="deleteTaskDirect(event, ${ev.id})">✕</button>`;
+            box.appendChild(item);
+            (ev.subs || []).forEach((s, sIdx) => {
+                const sub = document.createElement('div'); sub.className = `sub-task ${s.done?'done':''}`;
+                sub.innerHTML = `<div class="checkbox ${s.done?'checked':''}" onclick="toggleSub(event, ${ev.id}, ${sIdx})"></div><span style="flex:1; color:var(--text-main); cursor:text;" onclick="enableSubEdit(this, ${ev.id}, ${sIdx})">${s.text}</span><button class="btn-icon" onclick="deleteSubDirect(${ev.id}, ${sIdx})">✕</button>`;
+                box.appendChild(sub);
+            });
+            const input = document.createElement('input'); 
+            input.className = 'step-input'; 
+            input.placeholder = "+ 단계 추가"; 
+            input.onkeydown = (e) => { if(e.key === 'Enter') addStep(ev.id, input.value); };
+            box.appendChild(input);
+
+            if (focusOnInputId === ev.id) {
+                setTimeout(() => { input.focus(); }, 10);
+                focusOnInputId = null; 
+            }
+        });
+        grid.appendChild(box);
+    }
+}
+
+function renderBoard() {
+    const grid = document.getElementById('boardGrid'); 
+    const tagF = document.getElementById('tagFilters'); 
+    const yearF = document.getElementById('yearFilters'); 
+    const monF = document.getElementById('monthFilters');
+    
+    grid.innerHTML = ''; 
+    tagF.innerHTML = '<span style="opacity:0.6; font-weight:700; font-size:0.8rem; width:50px; color:var(--text-sub); padding:10px 0;">태그</span>'; 
+    yearF.innerHTML = '<span style="opacity:0.6; font-weight:700; font-size:0.8rem; width:50px; color:var(--text-sub); padding:10px 0;">년도</span>'; 
+    monF.innerHTML = '<span style="opacity:0.6; font-weight:700; font-size:0.8rem; width:50px; color:var(--text-sub); padding:10px 0;">월별</span>';
+    
+    let tags = ['전체'];
+    posts.filter(p => p.type === activeBoard).forEach(p => { if(p.tag && !tags.includes(p.tag)) tags.push(p.tag); });
+    
+    let years = ['전체'];
+    posts.filter(p => p.type === activeBoard).forEach(p => { 
+        const y = new Date(p.date || p.id).getFullYear();
+        if(!years.includes(y)) years.push(y); 
+    });
+    years.sort((a,b) => b - a); 
+    years = ['전체', ...years.filter(y => y !== '전체')];
+
+    tags.forEach(t => { const chip = document.createElement('div'); chip.className = `filter-chip ${activeTag === t ? 'active' : ''}`; chip.textContent = t; chip.onclick = () => { activeTag = t; renderBoard(); }; tagF.appendChild(chip); });
+    years.forEach(y => { const chip = document.createElement('div'); chip.className = `filter-chip ${activeYearFilter == y ? 'active' : ''}`; chip.textContent = y; chip.onclick = () => { activeYearFilter = y; renderBoard(); }; yearF.appendChild(chip); });
+    ['전체', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].forEach(m => { const chip = document.createElement('div'); chip.className = `filter-chip ${activeMonthFilter == m ? 'active' : ''}`; chip.textContent = m === '전체' ? '전체' : m + '월'; chip.onclick = () => { activeMonthFilter = m; renderBoard(); }; monF.appendChild(chip); });
+
+    const filtered = posts.filter(p => { 
+        const d = p.date ? new Date(p.date) : new Date(p.id); 
+        const y = d.getFullYear();
+        return p.type === activeBoard 
+            && (activeTag === '전체' || p.tag === activeTag) 
+            && (activeMonthFilter === '전체' || (d.getMonth() + 1) == activeMonthFilter)
+            && (activeYearFilter === '전체' || y == activeYearFilter); 
+    }).reverse();
+
+    if(activeBoard === 'archive') {
+        grid.style.display = 'grid'; grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(280px, 1fr))'; grid.style.gap = '25px';
+        filtered.forEach(p => {
+            const card = document.createElement('div'); card.className = 'archive-card'; card.onclick = () => openNote(p.id);
+            card.innerHTML = `${p.img ? `<img src="${p.img}" style="width:100%; height:100%; object-fit:cover;">` : '<div style="height:100%; display:flex; align-items:center; justify-content:center; opacity:0.1; color:var(--text-main); font-weight:700;">이미지 없음</div>'}<div class="archive-overlay"><span style="font-size:0.75rem; font-weight:800; color:rgba(255,255,255,0.8);">${p.date || new Date(p.id).toLocaleDateString()}</span><div style="font-weight:800; margin-top:5px; color:white; font-size:1.1rem; text-shadow:0 2px 4px rgba(0,0,0,0.3);">${p.title}</div><div style="color:#fbbf24; margin-top:5px;">${'⭐'.repeat(p.rating || 5)}</div></div><button class="btn-icon" style="position:absolute; top:15px; right:15px; z-index:5; background:rgba(0,0,0,0.3); border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; color:white;" onclick="deleteNoteDirect(event, ${p.id})">✕</button>`;
+            grid.appendChild(card);
+        });
+    } else {
+        grid.style.display = 'block';
+        filtered.forEach(p => {
+            const item = document.createElement('div'); item.className = 'list-item'; item.onclick = () => openNote(p.id);
+            let linkHTML = '';
+            if (p.link) {
+                if(activeBoard === 'storage') linkHTML = `<a href="${p.link}" target="_blank" onclick="event.stopPropagation();" class="link-chip">🔗 바로가기</a>`;
+                else linkHTML = `<a href="${p.link}" target="_blank" onclick="event.stopPropagation();" style="margin-right:15px; color:var(--primary); font-size:1.2rem; text-decoration:none;">🔗</a>`;
+            }
+            item.innerHTML = `<div style="display:flex; align-items:center;"><span style="font-size:0.85rem; color:var(--text-sub); margin-right:20px; min-width:80px; font-weight:600;">${p.date || new Date(p.id).toLocaleDateString()}</span>${linkHTML}<div><span style="font-size:0.75rem; font-weight:800; color:var(--primary); margin-right:10px; background:rgba(99, 102, 241, 0.1); padding:4px 8px; border-radius:6px;">${p.tag}</span><span style="font-weight:700; font-size:1.05rem;">${p.title}</span></div></div><button class="btn-icon" onclick="deleteNoteDirect(event, ${p.id})">✕</button>`;
+            grid.appendChild(item);
+        });
+    }
+}
+
+/* ========= LOGIC ========= */
+function switchView(v) { currentView = v; document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active')); document.getElementById('nav-'+v).classList.add('active'); document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden')); if(['study', 'game', 'storage', 'archive'].includes(v)) { activeBoard = v; document.getElementById('boardView').classList.remove('hidden'); document.getElementById('boardTitle').textContent = {study:'학습 노트', game:'게임 랩', storage:'보관함', archive:'아카이브'}[v]; renderBoard(); } else { document.getElementById(v+'View').classList.remove('hidden'); render(); } }
+
+function addStep(evId, text) { 
+    text = text.trim(); 
+    if(!text) return; 
+    const ev = events.find(x => x.id === evId); 
+    if(!ev.subs) ev.subs = []; 
+    ev.subs.push({ text, done: false }); 
+    ev.done = false; 
+    save(); 
+    focusOnInputId = evId;
+    renderWeekly(); 
+}
+
+function enableSubEdit(el, evId, sIdx) {
+    const ev = events.find(x => x.id === evId);
+    const currentText = ev.subs[sIdx].text;
+    const input = document.createElement('input');
+    input.type = 'text'; input.value = currentText; input.className = 'step-input'; 
+    input.style.width = '100%'; input.style.marginLeft = '0';
+    
+    const saveEdit = () => { const val = input.value.trim(); if (val) { ev.subs[sIdx].text = val; save(); } renderWeekly(); };
+    input.onkeydown = (e) => { if (e.key === 'Enter') { input.blur(); } }; 
+    input.onblur = saveEdit;
+    el.replaceWith(input); input.focus();
+}
+
+function openNote(id) { 
+    activeId = id; 
+    const p = posts.find(x => x.id === id); 
+    currentNoteImages = p.images || {}; 
+
+    document.getElementById('notePopTitle').textContent = p.title; 
+    
+    let rawHtml = "";
+    if(typeof marked !== 'undefined') {
+        rawHtml = marked.parse(p.content || "");
+    } else {
+        rawHtml = p.content; // fallback
+    }
+
+    rawHtml = rawHtml.replace(/src="(img_[^"]+)"/g, (match, id) => {
+        if(currentNoteImages[id]) {
+            return `src="${currentNoteImages[id]}"`;
+        }
+        return match; 
+    });
+
+    document.getElementById('noteRead').innerHTML = `<div style="color:var(--text-sub); font-size:0.9rem; margin-bottom:20px; font-weight:600;">📅 ${p.date || new Date(p.id).toLocaleDateString()}</div>${p.link?`<div style="margin-bottom:20px; padding:15px; border:1px solid var(--primary); border-radius:12px; background:rgba(99,102,241,0.05);"><a href="${p.link}" target="_blank" style="color:var(--primary); font-weight:700;">🔗 ${p.link}</a></div>`:''}${p.img?`<img src="${p.img}" style="width:100%; border-radius:15px; margin-bottom:20px;">`:''}<h1 style="font-size:2.2rem; margin-bottom:20px; letter-spacing:-1px;">${p.title}</h1>${rawHtml}`; 
+    setNoteEdit(false); 
+    document.getElementById('notePopup').style.display = 'flex';
+}
+
+function saveNote() { 
+    const title = document.getElementById('nTitle').value.trim(); 
+    if(!title) return; 
+    const data = { 
+        id: activeId || Date.now(), 
+        type: activeBoard, 
+        title, 
+        tag: document.getElementById('nTagInput').value, 
+        link: document.getElementById('nLink').value, 
+        date: document.getElementById('nDate').value, 
+        content: document.getElementById('nContent').value, 
+        rating: document.getElementById('nRating').value, 
+        img: tempImg || (activeId ? posts.find(x=>x.id===activeId).img : ""),
+        images: currentNoteImages 
+    }; 
+    if(activeId) posts[posts.findIndex(x=>x.id===activeId)] = data; 
+    else posts.push(data); 
+    save(); 
+    closePopup('notePopup'); 
+    renderBoard(); 
+}
+
+function setNoteEdit(isEdit) { 
+    document.getElementById('noteRead').classList.toggle('hidden', isEdit); 
+    document.getElementById('noteWrite').classList.toggle('hidden', !isEdit); 
+    if(isEdit && activeId) { 
+        const p = posts.find(x => x.id === activeId); 
+        document.getElementById('nTitle').value = p.title; 
+        document.getElementById('nContent').value = p.content; 
+        document.getElementById('nLink').value = p.link || ""; 
+        document.getElementById('nDate').value = p.date || new Date(p.id).toISOString().substring(0,10); 
+        document.getElementById('nTagInput').value = p.tag; 
+    } 
+}
+
+function openNotePopup() { 
+    activeId = null; 
+    tempImg = ""; 
+    currentNoteImages = {}; 
+    document.getElementById('notePopTitle').textContent = "새 페이지 작성"; 
+    document.getElementById('nDate').value = new Date().toISOString().substring(0,10); 
+    document.getElementById('nTitle').value = ''; 
+    document.getElementById('nContent').value = ''; 
+    document.getElementById('nLink').value = ''; 
+    document.getElementById('imgPreview').style.display = 'none'; 
+    document.getElementById('archiveOptions').className = activeBoard === 'archive' ? '' : 'hidden'; 
+    document.getElementById('linkRow').classList.toggle('hidden', !['game', 'storage'].includes(activeBoard)); 
+    
+    const tagInp = document.getElementById('nTagInput'); 
+    if(tagInp) tagInp.value = '';
+    
+    setNoteEdit(true); 
+    document.getElementById('notePopup').style.display = 'flex'; 
+}
+
+function openTaskPopup(date, id=null) { activeId = id; popupDate = date; document.getElementById('taskPopup').style.display='flex'; document.getElementById('taskDelBtn').style.display = id ? 'block' : 'none'; const t = document.getElementById('tTitle'); if(!id) { t.value=''; document.getElementById('tCat').value='업무'; } else { const ev = events.find(x=>x.id===id); t.value = ev.title; document.getElementById('tCat').value = ev.cat; } t.onkeydown = (e) => { if(e.key === 'Enter') saveTask(); }; setTimeout(() => t.focus(), 50); }
+function saveTask() { const t = document.getElementById('tTitle').value; if(!t) return; if(activeId) { const ev = events.find(x=>x.id===activeId); ev.title = t; ev.cat = document.getElementById('tCat').value; } else { events.push({ id: Date.now(), title: t, cat: document.getElementById('tCat').value, date: popupDate.toDateString(), done: false, subs: [] }); } save(); closePopup('taskPopup'); render(); }
+function deleteTaskInPopup() { if(confirm('삭제할까요?')) { events = events.filter(ev => ev.id !== activeId); save(); closePopup('taskPopup'); render(); } }
+function deleteTaskDirect(e, id) { e.stopPropagation(); if(confirm('삭제할까요?')) { events = events.filter(ev => ev.id !== id); save(); render(); } }
+function deleteSubDirect(evId, sIdx) { const ev = events.find(x => x.id === evId); ev.subs.splice(sIdx, 1); save(); render(); }
+function deleteNoteDirect(e, id) { e.stopPropagation(); if(confirm('삭제할까요?')) { posts = posts.filter(p => p.id !== id); save(); renderBoard(); } }
+function closePopup(id) { document.getElementById(id).style.display = 'none'; }
+function handleImg(input) { if(input.files && input.files[0]) { const reader = new FileReader(); reader.onload = (e) => { tempImg = e.target.result; document.getElementById('imgPreview').src = tempImg; document.getElementById('imgPreview').style.display = 'block'; }; reader.readAsDataURL(input.files[0]); } }
+function changeMonth(n) { currentMonth.setMonth(currentMonth.getMonth()+n); renderMonthly(); }
+function changeWeek(n) { currentWeek.setDate(currentWeek.getDate()+n*7); renderWeekly(); }
+
+function goToday() { 
+    currentMonth = new Date(); 
+    currentWeek = new Date(); 
+    if(currentView === 'weekly') {
+        renderWeekly();
+    } else if(currentView === 'monthly') {
+        renderMonthly();
+    } else {
+        switchView('monthly');
+    }
+}
+
+function render() { currentView === 'monthly' ? renderMonthly() : renderWeekly(); }
+function toggleTask(e, id) { e.stopPropagation(); const ev = events.find(x => x.id === id); ev.done = !ev.done; if(ev.subs) ev.subs.forEach(s => s.done = ev.done); save(); render(); }
+function toggleSub(e, id, sIdx) { e.stopPropagation(); const ev = events.find(x => x.id === id); ev.subs[sIdx].done = !ev.subs[sIdx].done; ev.done = ev.subs.every(s => s.done); save(); render(); }
+
+document.getElementById('nContent').addEventListener('paste', function(e) {
+    const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+    let blob = null;
+    for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') === 0) {
+            blob = items[i].getAsFile();
+            break;
+        }
+    }
+    if (blob) {
+        e.preventDefault();
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 800;
+                let width = img.width;
+                let height = img.height;
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                const dataURL = canvas.toDataURL('image/jpeg', 0.7);
+                const imgId = `img_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+                
+                if(!currentNoteImages) currentNoteImages = {};
+                currentNoteImages[imgId] = dataURL;
+
+                const textarea = document.getElementById('nContent');
+                const shortTag = `\n![image](${imgId})\n`;
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                textarea.value = textarea.value.substring(0, start) + shortTag + textarea.value.substring(end);
+                textarea.selectionStart = textarea.selectionEnd = start + shortTag.length;
+            }
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(blob);
+    }
+});
+
+window.addEventListener('keydown', e => { if(e.key === 'Escape') { closePopup('taskPopup'); closePopup('notePopup'); } });
+renderMonthly();
+</script>
+</body>
+</html>
